@@ -6,7 +6,27 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
+    "plugins": [
+      "expo-dev-client",
+      [
+        "expo-av",
+        {
+          "microphonePermission": "AuraSync uses audio chirps to verify device proximity."
+        }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "modes": [
+            "peripheral",
+            "central"
+          ],
+          "bluetoothAlwaysPermission": "AuraSync needs Bluetooth to discover nearby devices."
+        }
+      ]
+    ],
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -19,7 +39,8 @@
         "NSBluetoothPeripheralUsageDescription": "AuraSync needs Bluetooth to communicate with nearby devices.",
         "NSMicrophoneUsageDescription": "AuraSync uses audio chirps to verify device proximity.",
         "NSLocationWhenInUseUsageDescription": "AuraSync needs location to scan for Bluetooth devices."
-      }
+      },
+      "bundleIdentifier": "com.kaseykelli.aurasync"
     },
     "android": {
       "adaptiveIcon": {
@@ -35,10 +56,13 @@
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
         "RECORD_AUDIO",
-        "MODIFY_AUDIO_SETTINGS"
+        "MODIFY_AUDIO_SETTINGS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT"
       ],
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
       "package": "com.kaseykelli.aurasync"
     },
     "web": {
