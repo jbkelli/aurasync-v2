@@ -1,14 +1,26 @@
 {
   "expo": {
-    "name": "aurasync",
+    "name": "AuraSync",
     "slug": "aurasync",
+    "owner": "kaseykel",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": false,
     "plugins": [
       "expo-dev-client",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.24",
+            "enableProguardInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false,
+            "gradleVersion": "8.8"
+          },
+          "ios": {}
+        }
+      ],
       [
         "expo-av",
         {
@@ -30,7 +42,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#0A0E1A"
     },
     "ios": {
       "supportsTablet": true,
@@ -45,7 +57,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#0A0E1A"
       },
       "permissions": [
         "BLUETOOTH",
@@ -70,7 +82,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "0cf1a6d1-b95e-4b30-af51-6f8ea75f37f2"
+        "projectId": "c21bf005-96fd-41f2-81cc-3cbeb48945fa"
       }
     }
   }

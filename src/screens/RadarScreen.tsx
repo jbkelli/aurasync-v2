@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -47,6 +47,7 @@ export const RadarScreen: React.FC<RadarScreenProps> = ({ onDeviceSelect }) => {
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [showDeviceModal, setShowDeviceModal] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
+  const hasInitialized = useRef(false);
   
   const deviceList = Array.from(devices.values());
 
@@ -54,14 +55,18 @@ export const RadarScreen: React.FC<RadarScreenProps> = ({ onDeviceSelect }) => {
    * Initialize the system on mount
    */
   useEffect(() => {
+    if (hasInitialized.current) return;
+    
     const init = async () => {
+      hasInitialized.current = true;
       setIsInitializing(true);
       await initializeSystem();
       setIsInitializing(false);
     };
 
     init();
-  }, [initializeSystem]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   
   const handleDevicePress = (device: Device) => {
     setSelectedDevice(device);

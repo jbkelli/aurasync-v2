@@ -20,6 +20,8 @@ export const useIntegration = () => {
     initializeBLE,
     startScan,
     stopScan,
+    startAdvertising,
+    stopAdvertising,
     connectToDevice,
     sendMessage,
     sendFileChunk,
@@ -47,6 +49,9 @@ export const useIntegration = () => {
 
   const chirpDetectionTimestamps = useRef<Map<string, number>>(new Map());
   const connectionAttempts = useRef<Set<string>>(new Set());
+  const isInitializing = useRef(false);
+  const hasAutoStarted = useRef(false);
+  const handleChirpDetectedRef = useRef<() => void>();
 
   /**
    * Initialize both BLE and Audio systems
@@ -54,20 +59,37 @@ export const useIntegration = () => {
   const initializeSystem = useCallback(async () => {
     console.log('🚀 Initializing AuraSync system...');
 
-    const bleResult = await initializeBLE();
-    const audioResult = await initializeAudio();
+    try {
+      console.log('🔵 Step 1: Initialize BLE...');
+      const bleResult = await initializeBLE();
+      console.log('🔵 BLE Result:', bleResult);
+      
+      // Add delay between initializations
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      console.log('🎵 Step 2: Initialize Audio...');
+      const audioResult = await initializeAudio();
+      console.log('🎵 Audio Result:', audioResult);
 
-    if (bleResult && audioResult) {
-      console.log('✅ System fully initialized');
-      return true;
-    } else {
-      console.error('❌ System initialization incomplete');
+      if (bleResult && audioResult) {
+        console.log('✅ System fully initialized');
+        return true;
+      } else {
+        console.warn('⚠️ System initialization incomplete:');
+        console.warn('   - BLE:', bleResult ? '✅' : '❌');
+        console.warn('   - Audio:', audioResult ? '✅' : '❌');
+        return false;
+      }
+    } catch (error) {
+      console.error('❌ System initialization error:', error);
+      console.error('   Error details:', JSON.stringify(error, null, 2));
       return false;
     }
   }, [initializeBLE, initializeAudio]);
 
   /**
    * Start the complete discovery system
+   * - BLE advertising (so we're discoverable)
    * - BLE scanning
    * - Audio chirp transmission
    * - Audio chirp listening
@@ -78,30 +100,53 @@ export const useIntegration = () => {
       return false;
     }
 
-    // Start BLE scanning
-    startScan();
+    try {
+      console.log('🔄 Starting discovery system components...');
+      
+      // Start advertising ourselves
+      const myDeviceName = 'AuraSync Device'; // TODO: Get from store
+      console.log('📡 Starting advertising...');
+      await startAdvertising(myDeviceName);
+      
+      // Small delay between operations for stability
+      await new Promise(resolve => setTimeout(resolve, 300));
 
-    // Start transmitting chirps (so others can verify us)
-    await startTransmitting();
+      // Start BLE scanning
+      console.log('🔍 Starting BLE scan...');
+      await startScan();
+      
+      await new Promise(resolve => setTimeout(resolve, 300));
 
-    // Start listening for chirps (to verify others)
-    await startListening(() => {
-      handleChirpDetected();
-    });
+      // Start transmitting chirps (so others can verify us)
+      console.log('🎵 Starting audio transmission...');
+      await startTransmitting();
+      
+      await new Promise(resolve => setTimeout(resolve, 300));
 
-    console.log('🔍 Discovery system active');
-    return true;
-  }, [isBluetoothReady, isAudioReady, startScan, startTransmitting, startListening]);
+      // Start listening for chirps (to verify others)
+      console.log('👂 Starting audio listening...');
+      await startListening(() => {
+        handleChirpDetectedRef.current?.();
+      });
+
+      console.log('✅ Discovery system fully active');
+      return true;
+    } catch (error) {
+      console.error('❌ Error starting discovery:', error);
+      return false;
+    }
+  }, [isBluetoothReady, isAudioReady, startAdvertising, startScan, startTransmitting, startListening]);
 
   /**
    * Stop the discovery system
    */
   const stopDiscovery = useCallback(async () => {
+    await stopAdvertising();
     stopScan();
     await stopTransmitting();
     await stopListening();
     console.log('🛑 Discovery system stopped');
-  }, [stopScan, stopTransmitting, stopListening]);
+  }, [stopAdvertising, stopScan, stopTransmitting, stopListening]);
 
   /**
    * Handle chirp detection - THE CORE LOGIC
@@ -145,6 +190,11 @@ export const useIntegration = () => {
     attemptConnection(closestDevice.id);
 
   }, [getDevicesByStatus, updateDeviceStatus]);
+
+  // Update ref to always have current version
+  useEffect(() => {
+    handleChirpDetectedRef.current = handleChirpDetected;
+  }, [handleChirpDetected]);
 
   /**
    * Attempt to connect to a device
@@ -239,11 +289,32 @@ export const useIntegration = () => {
    * Auto-start discovery when both systems are ready
    */
   useEffect(() => {
-    if (isBluetoothReady && isAudioReady && !isScanning && !isListening) {
-      console.log('🎯 Auto-starting discovery...');
-      startDiscovery();
+    if (isBluetoothReady && isAudioReady && !isScanning && !isListening && !hasAutoStarted.current) {
+      console.log('🎯 Auto-start conditions met');
+      console.log('   - Bluetooth ready:', isBluetoothReady);
+      console.log('   - Audio ready:', isAudioReady);
+      console.log('   - Not scanning:', !isScanning);
+      console.log('   - Not listening:', !isListening);
+      
+      hasAutoStarted.current = true;
+      // Very long delay to ensure full stability
+      const timer = setTimeout(() => {
+        console.log('🚀 Launching discovery system after stabilization delay');
+        startDiscovery().catch(error => {
+          console.error('❌ Auto-start discovery failed:', error);
+          console.error('   Error details:', JSON.stringify(error, null, 2));
+          // Don't retry - require manual restart
+          console.warn('⚠️ Auto-discovery disabled after failure');
+        });
+      }, 8000); // Wait 8 seconds
+
+      return () => {
+        console.log('🧹 Cleaning up auto-start timer');
+        clearTimeout(timer);
+      };
     }
-  }, [isBluetoothReady, isAudioReady, isScanning, isListening, startDiscovery]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isBluetoothReady, isAudioReady, isScanning, isListening]);
 
   /**
    * Cleanup on unmount
@@ -252,7 +323,8 @@ export const useIntegration = () => {
     return () => {
       stopDiscovery();
     };
-  }, [stopDiscovery]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return {
     isSystemReady: isBluetoothReady && isAudioReady,

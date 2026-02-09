@@ -18,16 +18,23 @@ export const useAudio = () => {
    * Initialize audio system
    */
   const initializeAudio = useCallback(async () => {
+    console.log('🎵 Initializing audio system...');
     try {
       // Request microphone permission
+      console.log('🎵 Requesting audio permissions...');
       const permissionResult = await requestAudioPermissions();
       
       if (!permissionResult.granted) {
+        console.warn('⚠️ Audio permission denied');
         showPermissionAlert(permissionResult.message || 'Microphone permission denied');
+        // Still mark as initialized but not ready
+        setIsAudioReady(false);
+        setAudioEnabled(false);
         return false;
       }
 
       // Initialize Audio Manager
+      console.log('🎵 Initializing AudioManager...');
       const initialized = await AudioManager.initialize();
       
       if (initialized) {
@@ -37,10 +44,15 @@ export const useAudio = () => {
         return true;
       } else {
         console.error('❌ Audio initialization failed');
+        setIsAudioReady(false);
+        setAudioEnabled(false);
         return false;
       }
     } catch (error) {
       console.error('❌ Audio init error:', error);
+      console.error('   Error details:', JSON.stringify(error, null, 2));
+      setIsAudioReady(false);
+      setAudioEnabled(false);
       return false;
     }
   }, [setAudioEnabled]);

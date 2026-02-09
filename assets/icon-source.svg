@@ -1,0 +1,76 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0A0E1A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#141824;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="loopGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00FF88;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#00D9FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00FF88;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="url(#bgGradient)" rx="230"/>
+  
+  <!-- Infinity loop with glow -->
+  <g filter="url(#glow)">
+    <!-- Left loop -->
+    <path d="M 300 512 
+             C 300 400, 200 350, 200 350
+             C 200 350, 100 400, 100 512
+             C 100 624, 200 674, 200 674
+             C 200 674, 300 624, 300 512 Z" 
+          fill="none" 
+          stroke="url(#loopGradient)" 
+          stroke-width="60" 
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+    
+    <!-- Right loop -->
+    <path d="M 724 512
+             C 724 400, 824 350, 824 350
+             C 824 350, 924 400, 924 512
+             C 924 624, 824 674, 824 674
+             C 824 674, 724 624, 724 512 Z" 
+          fill="none" 
+          stroke="url(#loopGradient)" 
+          stroke-width="60" 
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+    
+    <!-- Center connecting curve (creating infinity shape) -->
+    <path d="M 300 512 
+             C 400 512, 400 512, 512 512
+             C 624 512, 624 512, 724 512" 
+          fill="none" 
+          stroke="url(#loopGradient)" 
+          stroke-width="60" 
+          stroke-linecap="round"/>
+  </g>
+  
+  <!-- Letter A (left side) -->
+  <text x="200" y="550" 
+        font-family="Arial, sans-serif" 
+        font-size="200" 
+        font-weight="900" 
+        fill="#0A0E1A" 
+        text-anchor="middle">A</text>
+  
+  <!-- Letter S (right side) -->
+  <text x="824" y="550" 
+        font-family="Arial, sans-serif" 
+        font-size="200" 
+        font-weight="900" 
+        fill="#0A0E1A" 
+        text-anchor="middle">S</text>
+</svg>

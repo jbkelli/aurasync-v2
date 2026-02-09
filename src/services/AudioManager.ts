@@ -18,6 +18,7 @@ class AudioManagerService {
    */
   async initialize(): Promise<boolean> {
     try {
+      console.log('🎵 Setting audio mode...');
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
         playsInSilentModeIOS: true,
@@ -30,6 +31,8 @@ class AudioManagerService {
       return true;
     } catch (error) {
       console.error('❌ Audio initialization error:', error);
+      console.error('   Error type:', error?.constructor?.name);
+      console.error('   Error message:', error?.message);
       return false;
     }
   }
